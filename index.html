@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design Review Tool</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-section">
+        <button id="selectRepoBtn" class="btn btn-primary">Select Project</button>
+        <select id="branchSelect" class="branch-select" disabled>
+          <option value="">Select a branch...</option>
+        </select>
+        <button id="checkoutBtn" class="btn" disabled>Checkout</button>
+      </div>
+      
+      <div class="toolbar-section">
+        <span id="currentBranch" class="current-branch">No project loaded</span>
+      </div>
+      
+      <div class="toolbar-section">
+        <button id="startServerBtn" class="btn btn-success" disabled>Start Dev Server</button>
+        <button id="stopServerBtn" class="btn btn-danger" disabled style="display: none;">Stop Server</button>
+        <input type="text" id="serverCommand" placeholder="npm run dev" class="server-command" disabled>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <!-- Left Panel: AI Chat -->
+      <div class="left-panel" id="leftPanel">
+        <div class="resize-handle resize-handle-right" data-resize="left-right"></div>
+        <div class="panel-header">
+          <h3>AI Assistant</h3>
+        </div>
+        <div class="chat-container">
+          <div id="chatMessages" class="chat-messages">
+            <div class="system-message">
+              Welcome! Load a project and start your dev server to begin reviewing.
+            </div>
+          </div>
+          <div class="chat-input-container">
+            <textarea id="chatInput" placeholder="Describe the changes you want to make..." rows="3"></textarea>
+            <button id="sendChatBtn" class="btn btn-primary">Send</button>
+          </div>
+        </div>
+        
+        <!-- File Browser -->
+        <div class="panel-header" style="margin-top: 20px;">
+          <h3>Project Files</h3>
+        </div>
+        <div id="fileList" class="file-list">
+          <div class="system-message">No project loaded</div>
+        </div>
+      </div>
+
+      <!-- Center Panel: Live Preview -->
+      <div class="center-panel">
+        <div class="preview-header">
+          <h3>Live Preview</h3>
+          <div class="preview-controls">
+            <input type="text" id="previewUrl" value="http://localhost:4173" class="preview-url">
+            <button id="refreshPreview" class="btn">Refresh</button>
+            <button id="toggleInspector" class="btn">Toggle Inspector</button>
+          </div>
+        </div>
+        <div class="preview-container">
+          <webview id="previewFrame" src="about:blank" webpreferences="contextIsolation=no, nodeIntegration=no, javascript=yes" allowpopups></webview>
+          <div id="inspectorOverlay" class="inspector-overlay" style="display: none;"></div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Visual Editor (Figma-style) -->
+      <div class="right-panel" id="rightPanel">
+        <div class="resize-handle resize-handle-left" data-resize="right-left"></div>
+        <div id="elementInfo" class="figma-empty-state">
+          <div class="empty-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M9 9h6v6H9z"/>
+            </svg>
+          </div>
+          <div class="empty-text">Select an element to inspect</div>
+        </div>
+
+        <div id="cssEditor" class="figma-editor" style="display: none;">
+          <!-- Element Selector -->
+          <div class="figma-selector-bar">
+            <div id="elementSelector" class="figma-selector"></div>
+          </div>
+
+          <!-- Frame Section (Dimensions) -->
+          <div class="figma-section" data-section="frame">
+            <div class="figma-section-header">
+              <svg class="figma-section-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <rect x="1" y="1" width="10" height="10" rx="1" stroke="currentColor" stroke-width="1.5" fill="none"/>
+              </svg>
+              Frame
+            </div>
+            <div class="figma-section-content">
+              <div class="figma-row">
+                <div class="figma-field">
+                  <span class="figma-icon">W</span>
+                  <input type="text" id="cssWidth" placeholder="Hug">
+                  <select class="figma-resize-mode" id="widthMode" title="Resize mode">
+                    <option value="fixed">Fixed</option>
+                    <option value="hug">Hug</option>
+                    <option value="fill">Fill</option>
+                  </select>
+                </div>
+                <div class="figma-field">
+                  <span class="figma-icon">H</span>
+                  <input type="text" id="cssHeight" placeholder="Hug">
+                  <select class="figma-resize-mode" id="heightMode" title="Resize mode">
+                    <option value="fixed">Fixed</option>
+                    <option value="hug">Hug</option>
+                    <option value="fill">Fill</option>
+                  </select>
+                </div>
+              </div>
+              <div class="figma-row figma-row-collapsed" id="minMaxRow">
+                <div class="figma-field">
+                  <span class="figma-icon-small">Min W</span>
+                  <input type="text" id="cssMinWidth" placeholder="–">
+                </div>
+                <div class="figma-field">
+                  <span class="figma-icon-small">Max W</span>
+                  <input type="text" id="cssMaxWidth" placeholder="–">
+                </div>
+              </div>
+              <div class="figma-row figma-row-collapsed" id="minMaxHeightRow">
+                <div class="figma-field">
+                  <span class="figma-icon-small">Min H</span>
+                  <input type="text" id="cssMinHeight" placeholder="–">
+                </div>
+                <div class="figma-field">
+                  <span class="figma-icon-small">Max H</span>
+                  <input type="text" id="cssMaxHeight" placeholder="–">
+                </div>
+              </div>
+              <!-- Corner Radius -->
+              <div class="figma-row">
+                <div class="figma-field figma-field-icon">
+                  <svg class="figma-prop-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M2 10V6C2 3.79 3.79 2 6 2H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <input type="text" id="cssBorderRadius" placeholder="0">
+                </div>
+                <button class="figma-btn figma-btn-small" id="toggleCorners" title="Independent corners">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <rect x="2" y="2" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                  </svg>
+                </button>
+              </div>
+              <!-- Clip content -->
+              <div class="figma-row figma-checkbox-row">
+                <label class="figma-checkbox">
+                  <input type="checkbox" id="cssClipContent">
+                  <span class="figma-checkbox-box"></span>
+                  Clip content
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Constraints Section -->
+          <div class="figma-section" data-section="constraints">
+            <div class="figma-section-header">
+              <svg class="figma-section-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <circle cx="6" cy="6" r="2" fill="currentColor"/>
+                <path d="M6 1v2M6 9v2M1 6h2M9 6h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              Constraints
+            </div>
+            <div class="figma-section-content">
+              <div class="figma-row">
+                <select id="cssPosition" class="figma-select-full">
+                  <option value="">Auto</option>
+                  <option value="relative">Relative</option>
+                  <option value="absolute">Absolute</option>
+                  <option value="fixed">Fixed</option>
+                  <option value="sticky">Sticky</option>
+                </select>
+              </div>
+              <div class="figma-constraints-grid">
+                <div class="figma-constraint-row">
+                  <div class="figma-field figma-field-small">
+                    <span class="figma-icon-mini">X</span>
+                    <input type="text" id="cssLeft" placeholder="–">
+                  </div>
+                  <div class="figma-constraint-visual">
+                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                      <rect x="8" y="8" width="24" height="24" rx="2" stroke="#444" stroke-width="1" fill="none"/>
+                      <rect x="14" y="14" width="12" height="12" rx="1" fill="#666"/>
+                    </svg>
+                  </div>
+                  <div class="figma-field figma-field-small">
+                    <input type="text" id="cssRight" placeholder="–">
+                    <span class="figma-icon-mini figma-icon-right">R</span>
+                  </div>
+                </div>
+                <div class="figma-constraint-row figma-constraint-row-vertical">
+                  <div class="figma-field figma-field-small">
+                    <span class="figma-icon-mini">Y</span>
+                    <input type="text" id="cssTop" placeholder="–">
+                  </div>
+                  <div class="figma-field figma-field-small">
+                    <input type="text" id="cssBottom" placeholder="–">
+                    <span class="figma-icon-mini figma-icon-right">B</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto layout Section -->
+          <div class="figma-section" data-section="autolayout">
+            <div class="figma-section-header">
+              <svg class="figma-section-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <rect x="1" y="3" width="4" height="6" rx="0.5" fill="currentColor"/>
+                <rect x="7" y="3" width="4" height="6" rx="0.5" fill="currentColor"/>
+              </svg>
+              Auto layout
+            </div>
+            <div class="figma-section-content">
+              <!-- Flow Direction -->
+              <div class="figma-row">
+                <div class="figma-btn-group figma-btn-group-flow">
+                  <button class="figma-btn" data-value="row" data-target="cssFlexDirection" title="Horizontal">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <rect x="2" y="4" width="4" height="8" rx="1" fill="currentColor"/>
+                      <rect x="7" y="4" width="4" height="8" rx="1" fill="currentColor" opacity="0.5"/>
+                      <path d="M13 8l2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <button class="figma-btn" data-value="column" data-target="cssFlexDirection" title="Vertical">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <rect x="4" y="2" width="8" height="4" rx="1" fill="currentColor"/>
+                      <rect x="4" y="7" width="8" height="4" rx="1" fill="currentColor" opacity="0.5"/>
+                      <path d="M8 13l0 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <button class="figma-btn" data-value="wrap" data-target="cssFlexWrap" title="Wrap">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <rect x="2" y="2" width="3" height="3" rx="0.5" fill="currentColor"/>
+                      <rect x="6" y="2" width="3" height="3" rx="0.5" fill="currentColor"/>
+                      <rect x="10" y="2" width="3" height="3" rx="0.5" fill="currentColor" opacity="0.5"/>
+                      <rect x="2" y="6" width="3" height="3" rx="0.5" fill="currentColor" opacity="0.5"/>
+                      <path d="M12 6l-8 0" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-dasharray="1 1"/>
+                    </svg>
+                  </button>
+                </div>
+                <input type="hidden" id="cssFlexDirection">
+                <input type="hidden" id="cssFlexWrap">
+                <input type="hidden" id="cssDisplay" value="flex">
+              </div>
+              <!-- Gap between items -->
+              <div class="figma-row">
+                <div class="figma-field figma-field-icon">
+                  <svg class="figma-prop-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <rect x="1" y="4" width="4" height="6" rx="0.5" stroke="currentColor" fill="none"/>
+                    <rect x="9" y="4" width="4" height="6" rx="0.5" stroke="currentColor" fill="none"/>
+                    <path d="M6 7h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <input type="text" id="cssGap" placeholder="0">
+                  <span class="figma-field-label">Gap</span>
+                </div>
+              </div>
+              <!-- Padding -->
+              <div class="figma-row">
+                <div class="figma-field figma-field-icon">
+                  <svg class="figma-prop-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <rect x="1" y="1" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1" stroke-dasharray="2 1" fill="none"/>
+                    <rect x="4" y="4" width="6" height="6" rx="0.5" fill="currentColor"/>
+                  </svg>
+                  <input type="text" id="cssPadding" placeholder="0">
+                  <span class="figma-field-label">Padding</span>
+                </div>
+                <button class="figma-btn figma-btn-small" id="togglePadding" title="Independent padding">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M4 1v3M10 1v3M4 10v3M10 10v3M1 4h3M1 10h3M10 4h3M10 10h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </div>
+              <!-- Alignment 3x3 Grid -->
+              <div class="figma-alignment-grid">
+                <div class="figma-alignment-label">Alignment</div>
+                <div class="figma-alignment-matrix">
+                  <button class="figma-align-btn" data-justify="flex-start" data-align="flex-start" title="Top Left"></button>
+                  <button class="figma-align-btn" data-justify="center" data-align="flex-start" title="Top Center"></button>
+                  <button class="figma-align-btn" data-justify="flex-end" data-align="flex-start" title="Top Right"></button>
+                  <button class="figma-align-btn" data-justify="flex-start" data-align="center" title="Center Left"></button>
+                  <button class="figma-align-btn" data-justify="center" data-align="center" title="Center"></button>
+                  <button class="figma-align-btn" data-justify="flex-end" data-align="center" title="Center Right"></button>
+                  <button class="figma-align-btn" data-justify="flex-start" data-align="flex-end" title="Bottom Left"></button>
+                  <button class="figma-align-btn" data-justify="center" data-align="flex-end" title="Bottom Center"></button>
+                  <button class="figma-align-btn" data-justify="flex-end" data-align="flex-end" title="Bottom Right"></button>
+                </div>
+                <input type="hidden" id="cssJustifyContent">
+                <input type="hidden" id="cssAlignItems">
+              </div>
+              <!-- Distribution -->
+              <div class="figma-row">
+                <div class="figma-btn-group figma-btn-group-distribute">
+                  <button class="figma-btn" data-value="flex-start" data-target="cssJustifyContent" title="Pack start">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <rect x="2" y="4" width="3" height="8" rx="0.5" fill="currentColor"/>
+                      <rect x="6" y="4" width="3" height="8" rx="0.5" fill="currentColor"/>
+                      <path d="M1 2v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <button class="figma-btn" data-value="center" data-target="cssJustifyContent" title="Pack center">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <rect x="4" y="4" width="3" height="8" rx="0.5" fill="currentColor"/>
+                      <rect x="9" y="4" width="3" height="8" rx="0.5" fill="currentColor"/>
+                      <path d="M8 1v14" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>
+                    </svg>
+                  </button>
+                  <button class="figma-btn" data-value="flex-end" data-target="cssJustifyContent" title="Pack end">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <rect x="7" y="4" width="3" height="8" rx="0.5" fill="currentColor"/>
+                      <rect x="11" y="4" width="3" height="8" rx="0.5" fill="currentColor"/>
+                      <path d="M15 2v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <button class="figma-btn" data-value="space-between" data-target="cssJustifyContent" title="Space between">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <rect x="2" y="4" width="3" height="8" rx="0.5" fill="currentColor"/>
+                      <rect x="11" y="4" width="3" height="8" rx="0.5" fill="currentColor"/>
+                      <path d="M1 2v12M15 2v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Layer Section (margin, z-index) -->
+          <div class="figma-section figma-section-collapsed" data-section="layer">
+            <div class="figma-section-header figma-section-header-toggle">
+              <svg class="figma-section-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M6 1l5 3v4l-5 3-5-3V4l5-3z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+              </svg>
+              Layer
+              <svg class="figma-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none">
+                <path d="M3 4l2 2 2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="figma-section-content">
+              <div class="figma-row">
+                <div class="figma-field figma-field-icon">
+                  <svg class="figma-prop-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <rect x="1" y="1" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1" stroke-dasharray="2 1" fill="none"/>
+                  </svg>
+                  <input type="text" id="cssMargin" placeholder="0">
+                  <span class="figma-field-label">Margin</span>
+                </div>
+              </div>
+              <div class="figma-row">
+                <div class="figma-field figma-field-icon">
+                  <svg class="figma-prop-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M7 2v10M4 5l3-3 3 3M4 9l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <input type="text" id="cssZIndex" placeholder="auto">
+                  <span class="figma-field-label">Z-index</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fill Section -->
+          <div class="figma-section" data-section="fill">
+            <div class="figma-section-header">
+              <svg class="figma-section-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <rect x="1" y="1" width="10" height="10" rx="1" fill="currentColor"/>
+              </svg>
+              Fill
+              <button class="figma-btn-add" title="Add fill">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="figma-section-content">
+              <div class="figma-row figma-color-row">
+                <div class="figma-color-swatch" id="bgColorSwatch"></div>
+                <input type="text" id="cssBackgroundColor" placeholder="–" class="figma-color-input">
+                <div class="figma-field-mini">
+                  <input type="text" id="cssOpacity" placeholder="100" class="figma-opacity">
+                  <span class="figma-unit">%</span>
+                </div>
+                <button class="figma-btn-visibility" title="Toggle visibility">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M1 7s2.5-4 6-4 6 4 6 4-2.5 4-6 4-6-4-6-4z" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="7" cy="7" r="2" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stroke Section -->
+          <div class="figma-section" data-section="stroke">
+            <div class="figma-section-header">
+              <svg class="figma-section-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <rect x="1.5" y="1.5" width="9" height="9" rx="1" stroke="currentColor" stroke-width="2" fill="none"/>
+              </svg>
+              Stroke
+              <button class="figma-btn-add" title="Add stroke">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="figma-section-content">
+              <div class="figma-row figma-color-row">
+                <div class="figma-color-swatch" id="borderColorSwatch"></div>
+                <input type="text" id="cssBorderColor" placeholder="–" class="figma-color-input">
+                <div class="figma-field-mini">
+                  <input type="text" id="cssBorderWidth" placeholder="1" class="figma-stroke-width">
+                </div>
+                <button class="figma-btn-visibility" title="Toggle visibility">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M1 7s2.5-4 6-4 6 4 6 4-2.5 4-6 4-6-4-6-4z" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="7" cy="7" r="2" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="figma-row">
+                <select id="cssBorderStyle" class="figma-select-small">
+                  <option value="solid">Solid</option>
+                  <option value="dashed">Dashed</option>
+                  <option value="dotted">Dotted</option>
+                  <option value="none">None</option>
+                </select>
+                <select id="cssStrokeAlign" class="figma-select-small">
+                  <option value="inside">Inside</option>
+                  <option value="center">Center</option>
+                  <option value="outside">Outside</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Text Section -->
+          <div class="figma-section" data-section="text">
+            <div class="figma-section-header">
+              <svg class="figma-section-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 3h8M6 3v7M4 10h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              Text
+            </div>
+            <div class="figma-section-content">
+              <!-- Font family + size -->
+              <div class="figma-row">
+                <select id="cssFontFamily" class="figma-select-font">
+                  <option value="">Font</option>
+                  <option value="Inter">Inter</option>
+                  <option value="system-ui">System</option>
+                  <option value="Arial">Arial</option>
+                  <option value="Helvetica">Helvetica</option>
+                  <option value="Georgia">Georgia</option>
+                  <option value="monospace">Mono</option>
+                </select>
+              </div>
+              <div class="figma-row">
+                <select id="cssFontWeight" class="figma-select">
+                  <option value="">Weight</option>
+                  <option value="100">Thin</option>
+                  <option value="200">Extra Light</option>
+                  <option value="300">Light</option>
+                  <option value="400">Regular</option>
+                  <option value="500">Medium</option>
+                  <option value="600">Semi Bold</option>
+                  <option value="700">Bold</option>
+                  <option value="800">Extra Bold</option>
+                  <option value="900">Black</option>
+                </select>
+                <div class="figma-field">
+                  <input type="text" id="cssFontSize" placeholder="16">
+                </div>
+              </div>
+              <!-- Line height + Letter spacing -->
+              <div class="figma-row">
+                <div class="figma-field figma-field-icon">
+                  <svg class="figma-prop-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M2 3h10M2 7h10M2 11h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M12 4v6" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-dasharray="1 2"/>
+                  </svg>
+                  <input type="text" id="cssLineHeight" placeholder="Auto">
+                </div>
+                <div class="figma-field figma-field-icon">
+                  <svg class="figma-prop-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M3 10V4l2 6M3 7h2M9 10V4l2 6M9 7h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6 7h2" stroke="currentColor" stroke-width="1" stroke-dasharray="1 1"/>
+                  </svg>
+                  <input type="text" id="cssLetterSpacing" placeholder="0%">
+                </div>
+              </div>
+              <!-- Paragraph spacing -->
+              <div class="figma-row">
+                <div class="figma-field figma-field-icon">
+                  <svg class="figma-prop-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M2 2h10M2 5h7M2 9h10M2 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <input type="text" id="cssParagraphSpacing" placeholder="0">
+                  <span class="figma-field-label">¶</span>
+                </div>
+              </div>
+              <!-- Alignment -->
+              <div class="figma-row">
+                <div class="figma-btn-group">
+                  <button class="figma-btn" data-value="left" data-target="cssTextAlign" title="Align left">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path d="M2 3h12M2 6h8M2 9h10M2 12h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <button class="figma-btn" data-value="center" data-target="cssTextAlign" title="Align center">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path d="M2 3h12M4 6h8M3 9h10M5 12h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <button class="figma-btn" data-value="right" data-target="cssTextAlign" title="Align right">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path d="M2 3h12M6 6h8M4 9h10M8 12h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <button class="figma-btn" data-value="justify" data-target="cssTextAlign" title="Justify">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path d="M2 3h12M2 6h12M2 9h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <input type="hidden" id="cssTextAlign">
+              </div>
+              <!-- Text color -->
+              <div class="figma-row figma-color-row">
+                <div class="figma-color-swatch" id="textColorSwatch"></div>
+                <input type="text" id="cssColor" placeholder="#000" class="figma-color-input">
+              </div>
+              <!-- Text decoration + transform -->
+              <div class="figma-row">
+                <div class="figma-btn-group">
+                  <button class="figma-btn" data-value="underline" data-target="cssTextDecoration" title="Underline">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path d="M4 3v5a4 4 0 0 0 8 0V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      <path d="M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <button class="figma-btn" data-value="line-through" data-target="cssTextDecoration" title="Strikethrough">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path d="M5 4c0-1 1-2 3-2s3 1 3 2c0 2-6 2-6 5 0 1 1 2 3 2s3-1 3-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      <path d="M2 8h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <input type="hidden" id="cssTextDecoration">
+                <select id="cssTextTransform" class="figma-select-small">
+                  <option value="">Aa</option>
+                  <option value="uppercase">AA</option>
+                  <option value="lowercase">aa</option>
+                  <option value="capitalize">Aa</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Effects Section -->
+          <div class="figma-section" data-section="effects">
+            <div class="figma-section-header">
+              <svg class="figma-section-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <circle cx="6" cy="6" r="3" fill="currentColor"/>
+                <circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1" stroke-dasharray="2 1" fill="none"/>
+              </svg>
+              Effects
+              <button class="figma-btn-add" title="Add effect">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="figma-section-content">
+              <!-- Shadow -->
+              <div class="figma-row figma-effect-row">
+                <select id="cssEffectType" class="figma-select-small">
+                  <option value="drop-shadow">Drop shadow</option>
+                  <option value="inner-shadow">Inner shadow</option>
+                  <option value="layer-blur">Layer blur</option>
+                  <option value="background-blur">Background blur</option>
+                </select>
+                <button class="figma-btn-visibility" title="Toggle effect">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M1 7s2.5-4 6-4 6 4 6 4-2.5 4-6 4-6-4-6-4z" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="7" cy="7" r="2" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="figma-row">
+                <input type="text" id="cssBoxShadow" placeholder="0 4px 6px rgba(0,0,0,0.1)" class="figma-input-full">
+              </div>
+              <!-- Clip content / Overflow -->
+              <div class="figma-row">
+                <select id="cssOverflow" class="figma-select-full">
+                  <option value="">Overflow</option>
+                  <option value="visible">Visible</option>
+                  <option value="hidden">Clip content</option>
+                  <option value="scroll">Scroll</option>
+                  <option value="auto">Auto</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="figma-actions">
+            <button id="applyChanges" class="figma-btn-action">Record Changes</button>
+            <button id="saveToFile" class="figma-btn-action figma-btn-primary">Save to File</button>
+          </div>
+        </div>
+
+        <!-- Resize handle between CSS editor and Changes section -->
+        <div class="panel-resize-handle" id="changesResizeHandle" data-resize="changes"></div>
+
+        <!-- Changes Section (resizable) -->
+        <div class="changes-section" id="changesSection">
+          <div class="figma-section-header figma-changes-header">Changes</div>
+          <div id="changeLog" class="change-log">
+            <div class="system-message">No changes yet</div>
+          </div>
+
+          <div class="commit-section">
+            <input type="text" id="commitMessage" placeholder="Commit message...">
+            <button id="commitBtn" class="btn btn-primary" disabled>Commit</button>
+            <button id="pushBtn" class="btn btn-success" disabled>Push</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Panel: Console -->
+    <div class="bottom-panel" id="bottomPanel">
+      <div class="resize-handle-top" data-resize="bottom-top"></div>
+      <div class="panel-header">
+        <h3>Console</h3>
+        <button id="clearConsole" class="btn btn-small">Clear</button>
+      </div>
+      <div id="consoleOutput" class="console-output"></div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

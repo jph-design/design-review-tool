@@ -1,0 +1,22 @@
+{
+  "name": "design-review-tool",
+  "version": "1.0.0",
+  "description": "Visual design review tool with AI assistance",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "keywords": ["design", "review", "ai", "visual-qa"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "electron": "^28.0.0",
+    "simple-git": "^3.22.0",
+    "chokidar": "^3.5.3",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0"
+  }
+}

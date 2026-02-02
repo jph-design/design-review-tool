@@ -1,0 +1,1200 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  overflow: hidden;
+  background: #1e1e1e;
+  color: #e0e0e0;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  background: #2d2d2d;
+  border-bottom: 1px solid #404040;
+  gap: 10px;
+}
+
+.toolbar-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.current-branch {
+  padding: 5px 10px;
+  background: #3a3a3a;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #4ec9b0;
+}
+
+.branch-select {
+  padding: 6px 10px;
+  background: #3a3a3a;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #e0e0e0;
+  min-width: 200px;
+}
+
+.server-command {
+  padding: 6px 10px;
+  background: #3a3a3a;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #e0e0e0;
+  min-width: 150px;
+}
+
+/* Buttons */
+.btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  background: #3a3a3a;
+  color: #e0e0e0;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.2s;
+}
+
+.btn:hover:not(:disabled) {
+  background: #4a4a4a;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: #0e639c;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #1177bb;
+}
+
+.btn-success {
+  background: #107c10;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #13a313;
+}
+
+.btn-danger {
+  background: #c42b1c;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #e03e2d;
+}
+
+.btn-small {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+/* Main Content */
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.left-panel {
+  width: 280px;
+  min-width: 200px;
+  max-width: 500px;
+  background: #252526;
+  border-right: 1px solid #404040;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.center-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #1e1e1e;
+  overflow: hidden;
+  min-width: 300px;
+}
+
+.right-panel {
+  width: 380px;
+  min-width: 280px;
+  max-width: 600px;
+  background: #252526;
+  border-left: 1px solid #404040;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Resize Handles */
+.resize-handle {
+  position: absolute;
+  background: transparent;
+  z-index: 100;
+  transition: background 0.15s;
+}
+
+.resize-handle:hover,
+.resize-handle.active {
+  background: #0d99ff;
+}
+
+.resize-handle-right {
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: ew-resize;
+}
+
+.resize-handle-left {
+  top: 0;
+  left: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: ew-resize;
+}
+
+.resize-handle-bottom {
+  bottom: -3px;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+/* Panel Headers */
+.panel-header {
+  padding: 10px 15px;
+  background: #2d2d2d;
+  border-bottom: 1px solid #404040;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-header h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #cccccc;
+}
+
+/* Chat */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px;
+}
+
+.chat-message {
+  margin-bottom: 15px;
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.user-message {
+  background: #0e639c;
+  margin-left: 20px;
+}
+
+.ai-message {
+  background: #2d2d2d;
+  margin-right: 20px;
+}
+
+.system-message {
+  background: #3a3a3a;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #999;
+  text-align: center;
+}
+
+.chat-input-container {
+  padding: 15px;
+  background: #2d2d2d;
+  border-top: 1px solid #404040;
+}
+
+#chatInput {
+  width: 100%;
+  padding: 8px;
+  background: #3a3a3a;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #e0e0e0;
+  resize: vertical;
+  margin-bottom: 8px;
+  font-family: inherit;
+}
+
+/* File List */
+.file-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.file-item {
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.file-item:hover {
+  background: #3a3a3a;
+}
+
+.file-item.css {
+  color: #9cdcfe;
+}
+
+.file-item.html {
+  color: #ce9178;
+}
+
+.file-item.js {
+  color: #dcdcaa;
+}
+
+/* Preview */
+.preview-header {
+  padding: 10px 15px;
+  background: #2d2d2d;
+  border-bottom: 1px solid #404040;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.preview-header h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #cccccc;
+}
+
+.preview-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.preview-url {
+  padding: 5px 10px;
+  background: #3a3a3a;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #e0e0e0;
+  min-width: 250px;
+  font-size: 12px;
+}
+
+.preview-container {
+  flex: 1;
+  position: relative;
+  background: white;
+  display: flex;
+}
+
+#previewFrame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: white;
+  flex: 1;
+}
+
+.inspector-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.inspector-highlight {
+  position: absolute;
+  border: 2px solid #0e639c;
+  background: rgba(14, 99, 156, 0.1);
+  pointer-events: none;
+  z-index: 10000;
+}
+
+/* Figma-style Visual Editor */
+.figma-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  color: #666;
+  text-align: center;
+  flex: 1;
+  min-height: 0;
+}
+
+.figma-empty-state .empty-icon {
+  margin-bottom: 12px;
+  opacity: 0.4;
+}
+
+.figma-empty-state .empty-text {
+  font-size: 13px;
+}
+
+.figma-editor {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+  min-height: 200px;
+}
+
+.figma-selector-bar {
+  padding: 8px 12px;
+  background: #2a2a2a;
+  border-bottom: 1px solid #3a3a3a;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.figma-selector {
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+  font-size: 11px;
+  color: #a78bfa;
+  background: #1e1e1e;
+  padding: 6px 10px;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.figma-section {
+  border-bottom: 1px solid #2a2a2a;
+  overflow: hidden;
+}
+
+.figma-section-collapsed .figma-section-content {
+  display: none;
+}
+
+.figma-section-header {
+  padding: 8px 12px;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #b3b3b3;
+  letter-spacing: 0.02em;
+  background: #2c2c2c;
+  cursor: default;
+}
+
+.figma-section-header-toggle {
+  cursor: pointer;
+}
+
+.figma-section-header-toggle:hover {
+  background: #333;
+}
+
+.figma-section-icon {
+  color: #888;
+  flex-shrink: 0;
+}
+
+.figma-chevron {
+  margin-left: auto;
+  color: #666;
+  transition: transform 0.15s;
+}
+
+.figma-section-collapsed .figma-chevron {
+  transform: rotate(-90deg);
+}
+
+.figma-btn-add {
+  margin-left: auto;
+  background: none;
+  border: none;
+  padding: 2px;
+  color: #666;
+  cursor: pointer;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.figma-btn-add:hover {
+  color: #0d99ff;
+  background: rgba(13, 153, 255, 0.1);
+}
+
+.figma-section-content {
+  padding: 8px 12px 12px 12px;
+  background: #2c2c2c;
+}
+
+/* Panel Resize Handle (between CSS editor and Changes) */
+.panel-resize-handle {
+  height: 6px;
+  background: transparent;
+  cursor: ns-resize;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.panel-resize-handle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 3px;
+  background: #4a4a4a;
+  border-radius: 2px;
+  transition: background 0.15s;
+}
+
+.panel-resize-handle:hover {
+  background: rgba(13, 153, 255, 0.1);
+}
+
+.panel-resize-handle:hover::after,
+.panel-resize-handle.active::after {
+  background: #0d99ff;
+}
+
+.panel-resize-handle.active {
+  background: rgba(13, 153, 255, 0.15);
+}
+
+/* Changes Section - Sticky to bottom */
+.changes-section {
+  display: flex;
+  flex-direction: column;
+  height: 180px;
+  min-height: 100px;
+  max-height: 70%;
+  flex-shrink: 0;
+  border-top: 1px solid #404040;
+}
+
+.figma-changes-header {
+  padding: 12px;
+  background: #2a2a2a;
+  margin: 0;
+}
+
+.figma-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.figma-row:last-child {
+  margin-bottom: 0;
+}
+
+.figma-field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: #2d2d2d;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.figma-field:focus-within {
+  border-color: #0d99ff;
+}
+
+.figma-field input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 6px 8px;
+  color: #e0e0e0;
+  font-size: 12px;
+  min-width: 0;
+}
+
+.figma-field input:focus {
+  outline: none;
+}
+
+.figma-icon {
+  padding: 6px 8px;
+  font-size: 11px;
+  color: #999;
+  font-weight: 400;
+  min-width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.figma-icon-small {
+  padding: 6px 6px;
+  font-size: 10px;
+  color: #888;
+  font-weight: 400;
+  min-width: 32px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.figma-icon-mini {
+  font-size: 10px;
+  color: #666;
+  font-weight: 400;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
+.figma-icon-right {
+  margin-left: auto;
+}
+
+/* Resize mode dropdown in fields */
+.figma-resize-mode {
+  background: transparent;
+  border: none;
+  border-left: 1px solid #3a3a3a;
+  color: #666;
+  font-size: 9px;
+  padding: 4px 2px 4px 4px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.figma-resize-mode:focus {
+  outline: none;
+}
+
+.figma-resize-mode:hover {
+  color: #999;
+}
+
+/* Property icon inside field */
+.figma-field-icon {
+  position: relative;
+}
+
+.figma-prop-icon {
+  color: #666;
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+
+.figma-field-label {
+  color: #666;
+  font-size: 10px;
+  padding-right: 8px;
+  flex-shrink: 0;
+}
+
+/* Small field variant */
+.figma-field-small {
+  flex: 0 0 auto;
+  width: 70px;
+}
+
+.figma-field-small input {
+  text-align: center;
+}
+
+/* Collapsed rows (expandable) */
+.figma-row-collapsed {
+  display: none;
+}
+
+.figma-row-collapsed.expanded {
+  display: flex;
+}
+
+/* Small button variant */
+.figma-btn-small {
+  background: #2d2d2d;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  padding: 4px 6px;
+  color: #666;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.figma-btn-small:hover {
+  background: #3a3a3a;
+  color: #999;
+}
+
+.figma-btn-small.active {
+  background: #0d99ff;
+  border-color: #0d99ff;
+  color: #fff;
+}
+
+/* Checkbox row */
+.figma-checkbox-row {
+  margin-top: 4px;
+}
+
+.figma-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #999;
+  cursor: pointer;
+}
+
+.figma-checkbox input {
+  display: none;
+}
+
+.figma-checkbox-box {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #555;
+  border-radius: 3px;
+  background: #2d2d2d;
+  position: relative;
+}
+
+.figma-checkbox input:checked + .figma-checkbox-box {
+  background: #0d99ff;
+  border-color: #0d99ff;
+}
+
+.figma-checkbox input:checked + .figma-checkbox-box::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.figma-select,
+.figma-select-full {
+  flex: 1;
+  background: #2d2d2d;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  padding: 6px 8px;
+  color: #e0e0e0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.figma-select-full {
+  width: 100%;
+}
+
+.figma-select:focus,
+.figma-select-full:focus {
+  outline: none;
+  border-color: #0d99ff;
+}
+
+.figma-btn-group {
+  display: flex;
+  background: #2d2d2d;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.figma-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 8px;
+  color: #888;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.figma-btn:hover {
+  background: #3a3a3a;
+  color: #e0e0e0;
+}
+
+.figma-btn.active {
+  background: #0d99ff;
+  color: #fff;
+}
+
+.figma-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.figma-btn + .figma-btn {
+  border-left: 1px solid #3a3a3a;
+}
+
+/* Flow button group (auto layout direction) */
+.figma-btn-group-flow {
+  flex: 1;
+}
+
+.figma-btn-group-flow .figma-btn {
+  flex: 1;
+  padding: 8px;
+}
+
+/* Distribution button group */
+.figma-btn-group-distribute {
+  flex: 1;
+}
+
+.figma-btn-group-distribute .figma-btn {
+  flex: 1;
+}
+
+/* Constraints Grid */
+.figma-constraints-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.figma-constraint-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.figma-constraint-row-vertical {
+  justify-content: space-between;
+  padding: 0 52px;
+}
+
+.figma-constraint-visual {
+  flex-shrink: 0;
+}
+
+.figma-constraint-visual svg {
+  display: block;
+}
+
+/* Alignment 3x3 Grid */
+.figma-alignment-grid {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #3a3a3a;
+}
+
+.figma-alignment-label {
+  font-size: 10px;
+  color: #666;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.figma-alignment-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: #2d2d2d;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  padding: 4px;
+  width: fit-content;
+}
+
+.figma-align-btn {
+  width: 20px;
+  height: 20px;
+  background: transparent;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  position: relative;
+}
+
+.figma-align-btn::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #555;
+  border-radius: 1px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.figma-align-btn:hover::after {
+  background: #888;
+}
+
+.figma-align-btn.active {
+  background: rgba(13, 153, 255, 0.2);
+}
+
+.figma-align-btn.active::after {
+  background: #0d99ff;
+}
+
+/* Visibility toggle button */
+.figma-btn-visibility {
+  background: none;
+  border: none;
+  padding: 4px;
+  color: #666;
+  cursor: pointer;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.figma-btn-visibility:hover {
+  color: #999;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.figma-btn-visibility.hidden {
+  color: #444;
+}
+
+/* Effect row */
+.figma-effect-row {
+  align-items: center;
+}
+
+/* Selects */
+.figma-select-small {
+  background: #2d2d2d;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  padding: 5px 8px;
+  color: #999;
+  font-size: 11px;
+  cursor: pointer;
+  flex: 1;
+}
+
+.figma-select-small:focus {
+  outline: none;
+  border-color: #0d99ff;
+}
+
+.figma-select-font {
+  width: 100%;
+  background: #2d2d2d;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  padding: 6px 8px;
+  color: #e0e0e0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.figma-select-font:focus {
+  outline: none;
+  border-color: #0d99ff;
+}
+
+/* Stroke width field */
+.figma-stroke-width {
+  width: 40px;
+  background: transparent;
+  border: none;
+  padding: 6px 8px;
+  color: #e0e0e0;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Color inputs */
+.figma-color-row {
+  align-items: center;
+}
+
+.figma-color-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid #3a3a3a;
+  background: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.figma-color-input {
+  flex: 1;
+  background: #2d2d2d;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  padding: 6px 8px;
+  color: #e0e0e0;
+  font-size: 12px;
+  font-family: 'SF Mono', 'Monaco', monospace;
+}
+
+.figma-color-input:focus {
+  outline: none;
+  border-color: #0d99ff;
+}
+
+.figma-field-mini {
+  display: flex;
+  align-items: center;
+  background: #2d2d2d;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  overflow: hidden;
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.figma-field-mini input {
+  width: 36px;
+  background: transparent;
+  border: none;
+  padding: 6px 4px 6px 8px;
+  color: #e0e0e0;
+  font-size: 12px;
+  text-align: right;
+}
+
+.figma-field-mini input:focus {
+  outline: none;
+}
+
+.figma-unit {
+  padding-right: 8px;
+  color: #888;
+  font-size: 11px;
+}
+
+.figma-input-full {
+  width: 100%;
+  background: #2d2d2d;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  padding: 6px 8px;
+  color: #e0e0e0;
+  font-size: 12px;
+}
+
+.figma-input-full:focus {
+  outline: none;
+  border-color: #0d99ff;
+}
+
+.figma-opacity {
+  text-align: right;
+}
+
+/* Actions */
+.figma-actions {
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid #3a3a3a;
+  background: #252525;
+  position: sticky;
+  bottom: 0;
+}
+
+.figma-btn-action {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: #2d2d2d;
+  color: #e0e0e0;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.figma-btn-action:hover {
+  background: #3a3a3a;
+}
+
+.figma-btn-primary {
+  background: #0d99ff;
+  border-color: #0d99ff;
+  color: #fff;
+}
+
+.figma-btn-primary:hover {
+  background: #0b87e0;
+}
+
+/* Change Log */
+.change-log {
+  flex: 1;
+  padding: 10px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.change-item {
+  padding: 8px;
+  background: #2d2d2d;
+  border-left: 3px solid #0e639c;
+  margin-bottom: 8px;
+  font-size: 12px;
+  border-radius: 2px;
+}
+
+.change-item .property {
+  color: #9cdcfe;
+}
+
+.change-item .value {
+  color: #ce9178;
+}
+
+/* Commit Section */
+.commit-section {
+  padding: 15px;
+  background: #2d2d2d;
+  border-top: 1px solid #404040;
+}
+
+#commitMessage {
+  width: 100%;
+  padding: 8px;
+  background: #3a3a3a;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #e0e0e0;
+  margin-bottom: 8px;
+}
+
+.commit-section button {
+  width: 100%;
+  margin-bottom: 5px;
+}
+
+/* Bottom Panel */
+.bottom-panel {
+  height: 150px;
+  min-height: 80px;
+  max-height: 400px;
+  background: #252526;
+  border-top: 1px solid #404040;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.bottom-panel .resize-handle-top {
+  top: -3px;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  cursor: ns-resize;
+  position: absolute;
+  background: transparent;
+  z-index: 100;
+  transition: background 0.15s;
+}
+
+.bottom-panel .resize-handle-top:hover,
+.bottom-panel .resize-handle-top.active {
+  background: #0d99ff;
+}
+
+.console-output {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.console-line {
+  margin-bottom: 2px;
+}
+
+.console-line.error {
+  color: #f48771;
+}
+
+.console-line.success {
+  color: #89d185;
+}
+
+.console-line.info {
+  color: #9cdcfe;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e1e1e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #424242;
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4e4e4e;
+}
